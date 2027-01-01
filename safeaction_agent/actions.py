@@ -85,6 +85,7 @@ class ActionGuard:
     def __init__(
         self,
         store_path: Optional[str] = None,
+        store: Any = None,
         require_approval_for: Optional[set] = None,
         approve: Optional[Callable[[ActionRequest], bool]] = None,
         approval_threshold: Optional[Dict[str, float]] = None,
@@ -97,6 +98,9 @@ class ActionGuard:
         self.max_actions_per_day = dict(max_actions_per_day or {})
         self.max_amount_per_day = dict(max_amount_per_day or {})
         self._lock = threading.Lock()
+        if store is not None and store_path:
+            raise ValueError("Pass either store_path or store, not both")
+        self._store = store
         self._memory: Dict[str, dict] = {}
         self._db: Optional[sqlite3.Connection] = None
         if store_path:
@@ -118,6 +122,8 @@ class ActionGuard:
 
     # -- storage --------------------------------------------------------
     def _get(self, key: str) -> Optional[dict]:
+        if self._store is not None:
+            return self._store.get(key)
         if self._db is None:
             row = self._memory.get(key)
             return dict(row) if row else None
@@ -138,6 +144,9 @@ class ActionGuard:
 
     def _put(self, req: ActionRequest, status: str, result: Any = None,
              payload: Any = None) -> None:
+        if self._store is not None:
+            self._store.put(req, status, result=result, payload=payload)
+            return
         now = datetime.now(timezone.utc).isoformat()
         if self._db is None:
             self._memory[req.idempotency_key] = {
@@ -168,6 +177,8 @@ class ActionGuard:
         self._db.commit()
 
     def _rows_today(self) -> list:
+        if self._store is not None:
+            return self._store.rows_today()
         if self._db is None:
             return [r for r in self._memory.values() if r["day"] == _today()]
         cur = self._db.execute(
@@ -178,6 +189,12 @@ class ActionGuard:
             {"action_type": r[0], "amount": r[1], "currency": r[2], "status": r[3]}
             for r in cur.fetchall()
         ]
+
+    def _claim(self, req: ActionRequest, payload: Any = None) -> bool:
+        if self._store is not None and hasattr(self._store, "claim"):
+            return self._store.claim(req, payload=payload)
+        self._put(req, "started", payload=payload)
+        return True
 
     # -- checks ---------------------------------------------------------
     def _check_approval(self, req: ActionRequest) -> None:
@@ -261,7 +278,13 @@ class ActionGuard:
                 )
             self._check_approval(req)
             self._check_daily_limits(req)
-            self._put(req, "started", payload=payload)
+            if not self._claim(req, payload=payload):
+                existing = self._get(idempotency_key)
+                if existing and existing["status"] == "completed":
+                    if on_duplicate == "raise":
+                        raise DuplicateActionError(f"Already done: {action_type} {idempotency_key}")
+                    return existing["result"]
+                raise UncertainActionError(f"'{idempotency_key}' was claimed by another process and its outcome is unknown -- check manually, then call resolve_uncertain() before any retry.")
 
         try:
             result = fn()
@@ -294,6 +317,8 @@ class ActionGuard:
             )
             if happened:
                 self._put(req, "completed", result=result)
+            elif self._store is not None:
+                self._store.delete(idempotency_key)
             elif self._db is None:
                 self._memory.pop(idempotency_key, None)
             else:
@@ -318,6 +343,8 @@ class ActionGuard:
         return {"day": _today(), "actions_by_type": by_type, "totals_by_currency": totals}
 
     def close(self) -> None:
+        if self._store is not None and hasattr(self._store, "close"):
+            self._store.close()
         if self._db is not None:
             self._db.close()
             self._db = None
