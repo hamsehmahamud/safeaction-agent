@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeAction Agent — Safe actions for AI agents that touch real business</title>
+<meta name="description" content="Open-source Python guardrails for AI agents: budget caps, loop and secret checks, duplicate payment/message protection, human approval and daily limits. pip install safeaction-agent">
+<meta property="og:title" content="SafeAction Agent">
+<meta property="og:description" content="Your AI agent paid the same invoice TWICE. SafeAction Agent stops that. Free, open source, MIT.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L88 20 V48 C88 72 72 88 50 97 C28 88 12 72 12 48 V20 Z' fill='%2330217a'/%3E%3Cpath d='M33 50 L45 62 L69 36' stroke='%230fb5a8' stroke-width='9' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --purple:#30217a; --purple-dark:#1d1450; --teal:#0fb5a8; --teal-dark:#0a8a80;
+    --ink:#171233; --muted:#5b567a; --bg:#f7f7fc; --card:#ffffff; --line:#e4e2f2;
+    --radius:18px; --shadow:0 10px 30px rgba(48,33,122,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:var(--purple)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-inner{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;color:var(--ink);text-decoration:none}
+  .brand svg{width:34px;height:34px}
+  nav.links{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+  nav.links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem}
+  nav.links a:hover{color:var(--purple)}
+  .hero{background:linear-gradient(135deg,var(--purple-dark) 0%,var(--purple) 55%,var(--teal-dark) 130%);color:#fff;padding:72px 0 64px;text-align:center}
+  .hero .shield{width:96px;height:96px;margin:0 auto 18px;display:block;filter:drop-shadow(0 12px 24px rgba(0,0,0,.35))}
+  .badge{display:inline-block;background:rgba(15,181,168,.18);border:1px solid rgba(15,181,168,.55);color:#a7f3ec;padding:5px 14px;border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.12em}
+  .hero h1{font-size:clamp(2.4rem,6vw,4rem);line-height:1.1;margin:18px 0 10px}
+  .hero .tagline{font-size:clamp(1.05rem,2.6vw,1.35rem);color:#d9d4ff;max-width:720px;margin:0 auto}
+  .hook{margin:30px auto 6px;font-size:clamp(1.25rem,3.4vw,1.8rem);font-weight:800}
+  .hook .twice{color:#2ee6d6}
+  .hook-sub{color:#cfc9f5;max-width:640px;margin:0 auto}
+  .install{margin:32px auto 0;max-width:520px;display:flex;align-items:center;gap:10px;background:#120b33;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;text-align:left}
+  .install code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.02rem;color:#a7f3ec;flex:1;overflow-x:auto;white-space:nowrap}
+  .install code::before{content:"$ ";color:#8f86c9}
+  .copy-btn{background:var(--teal);color:#06302c;border:none;border-radius:9px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:.9rem}
+  .copy-btn:hover{background:#2ee6d6}
+  .cta-row{margin-top:26px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:12px;font-weight:800;text-decoration:none;font-size:1rem;transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-teal{background:var(--teal);color:#06302c}
+  .btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
+  .btn-purple{background:var(--purple);color:#fff}
+  .btn-outline{background:#fff;color:var(--purple);border:2px solid var(--purple)}
+  section{padding:64px 0}
+  section h2{font-size:clamp(1.7rem,4vw,2.3rem);text-align:center;margin-bottom:10px}
+  section .lede{text-align:center;color:var(--muted);max-width:720px;margin:0 auto 40px}
+  .live-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--teal);margin-right:8px;animation:pulse 1.6s infinite;vertical-align:middle}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,181,168,.5)}70%{box-shadow:0 0 0 10px rgba(15,181,168,0)}100%{box-shadow:0 0 0 0 rgba(15,181,168,0)}}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .card .icon{font-size:1.7rem;margin-bottom:10px}
+  .card h3{font-size:1.08rem;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:.95rem}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:26px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 14px;text-align:center;box-shadow:var(--shadow)}
+  .stat .num{font-size:2.1rem;font-weight:900;color:var(--purple);line-height:1.15}
+  .stat .lbl{color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .stat .sub{color:var(--muted);font-size:.82rem;margin-top:4px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);margin-bottom:20px}
+  .panel h3{margin-bottom:14px;font-size:1.15rem}
+  .contributors{display:flex;flex-wrap:wrap;gap:14px}
+  .contributor{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 6px;font-weight:700}
+  .contributor img{width:38px;height:38px;border-radius:50%}
+  .contributor small{color:var(--muted);font-weight:600}
+  .issue{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+  .issue:last-child{border-bottom:none}
+  .issue .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--teal);margin-top:7px}
+  .issue a{font-weight:700;text-decoration:none}
+  .issue a:hover{text-decoration:underline}
+  .issue .meta{color:var(--muted);font-size:.85rem}
+  .label{display:inline-block;background:#e9e6fb;color:var(--purple);border-radius:999px;padding:1px 10px;font-size:.75rem;font-weight:700;margin-left:6px}
+  .fallback{color:var(--muted)}
+  .updated{text-align:center;color:var(--muted);font-size:.88rem;margin-top:8px}
+  .code-block{background:#120b33;border-radius:var(--radius);padding:26px;overflow-x:auto;box-shadow:var(--shadow)}
+  .code-block pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.93rem;line-height:1.65;color:#e6e2ff}
+  .code-block .cm{color:#8f86c9}
+  .code-block .kw{color:#2ee6d6}
+  .code-block .st{color:#ffd479}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-bottom:30px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .step .n{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--teal));color:#fff;font-weight:900;margin-bottom:12px}
+  .step h3{font-size:1.02rem;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:.93rem}
+  .step code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.85rem}
+  .center{text-align:center}
+  footer{background:var(--purple-dark);color:#cfc9f5;padding:48px 0 36px;text-align:center}
+  footer a{color:#2ee6d6;text-decoration:none;font-weight:700}
+  footer .foot-brand{color:#fff;font-weight:900;font-size:1.25rem;margin-bottom:8px}
+  footer p{margin:6px 0;font-size:.95rem}
+  @media(max-width:640px){.hero{padding:52px 0 48px}section{padding:48px 0}nav.links{display:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L88 20 V48 C88 72 72 88 50 97 C28 88 12 72 12 48 V20 Z" fill="#30217a"/><path d="M33 50 L45 62 L69 36" stroke="#0fb5a8" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      SafeAction Agent
+    </a>
+    <nav class="links">
+      <a href="#features">Features</a>
+      <a href="#code">Code</a>
+      <a href="#live">Live users</a>
+      <a href="#collaborate">Collaborate</a>
+      <a href="https://github.com/hamsehmahamud/safeaction-agent">GitHub</a>
+      <a href="https://pypi.org/project/safeaction-agent/">PyPI</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <svg class="shield" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L88 20 V48 C88 72 72 88 50 97 C28 88 12 72 12 48 V20 Z" fill="rgba(255,255,255,.10)" stroke="#0fb5a8" stroke-width="3"/><path d="M33 50 L45 62 L69 36" stroke="#2ee6d6" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="badge">OPEN SOURCE &bull; MIT &bull; PYTHON 3.9+</span>
+    <h1>SafeAction Agent</h1>
+    <p class="tagline">Safe actions for AI agents that touch real business.</p>
+    <p class="hook">Your AI agent paid the same invoice <span class="twice">TWICE.</span></p>
+    <p class="hook-sub">Network timeout, retry, restart — and the customer is charged again, the WhatsApp receipt is sent five times, or an API key leaks into a reply. SafeAction Agent guards the model <em>and</em> the real-world actions.</p>
+    <div class="install">
+      <code id="install-cmd">pip install safeaction-agent</code>
+      <button class="copy-btn" id="copy-btn" type="button">Copy</button>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-teal" href="https://github.com/hamsehmahamud/safeaction-agent">★ Star on GitHub</a>
+      <a class="btn btn-ghost" href="https://pypi.org/project/safeaction-agent/">View on PyPI</a>
+      <a class="btn btn-ghost" href="#live">See live users</a>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>What it stops</h2>
+    <p class="lede">A budget cap stops a runaway LLM bill. It does not stop the mistakes small businesses actually feel. SafeAction Agent covers both sides — zero dependencies, no account, no proxy, nothing sent anywhere.</p>
+    <div class="grid">
+      <div class="card"><div class="icon">💰</div><h3>LLM budget cap</h3><p>Hard USD limit with a pre-flight <code>check_budget()</code> before an expensive call starts, plus per-model cost tracking.</p></div>
+      <div class="card"><div class="icon">🔁</div><h3>Loop detection</h3><p>Stops the same action repeated over and over, and A→B→A→B cycles, before 500 messages go out in one day.</p></div>
+      <div class="card"><div class="icon">🔐</div><h3>Secret-leak blocking</h3><p>OpenAI, Google, GitHub, AWS and Slack keys, private keys and bearer tokens are blocked or redacted in agent output.</p></div>
+      <div class="card"><div class="icon">🛡️</div><h3>Duplicate-action protection</h3><p>A payment, message or order with the same business ID (<code>invoice:INV0001</code>) runs at most once — replays return the first result.</p></div>
+      <div class="card"><div class="icon">⏸️</div><h3>Crash quarantine</h3><p>With a SQLite store, an action that started but never finished is quarantined for a human check instead of silently re-running.</p></div>
+      <div class="card"><div class="icon">✅</div><h3>Human approval</h3><p>Payments, messages and deletes can require your approval callback — optionally only above an amount threshold, e.g. over $100.</p></div>
+      <div class="card"><div class="icon">📊</div><h3>Daily limits</h3><p>Max actions per type per day and max total per currency per day — USD, SLSH, BIR, KES and more — with a daily audit trail.</p></div>
+      <div class="card"><div class="icon">🪶</div><h3>Zero dependencies</h3><p>Pure Python 3.9+ standard library. Installs in seconds, runs anywhere, MIT licensed for worldwide use.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="code" style="padding-top:0">
+  <div class="wrap">
+    <h2>One guard around every real action</h2>
+    <p class="lede">Even if the agent retries, restarts or replays, the invoice is paid exactly once.</p>
+    <div class="code-block"><pre><span class="kw">from</span> safeaction_agent <span class="kw">import</span> ActionGuard
+
+guard = ActionGuard(
+    store_path=<span class="st">"agent-guard.db"</span>,          <span class="cm"># survives restarts</span>
+    approval_threshold={<span class="st">"payment"</span>: 100},    <span class="cm"># human approves &gt; $100</span>
+    approve=<span class="kw">lambda</span> req: ask_owner(req),      <span class="cm"># your approval UI / WhatsApp</span>
+    max_actions_per_day={<span class="st">"whatsapp_message"</span>: 200},
+    max_amount_per_day={<span class="st">"USD"</span>: 500},
+)
+
+<span class="cm"># Timeout? Retry? Restart? The customer still pays exactly once.</span>
+result = guard.execute(
+    <span class="st">"payment"</span>, <span class="st">"invoice:INV0001"</span>,
+    <span class="kw">lambda</span>: pay_invoice(<span class="st">"INV0001"</span>, amount=250, currency=<span class="st">"USD"</span>),
+    amount=250, currency=<span class="st">"USD"</span>,
+)
+
+<span class="kw">print</span>(guard.audit_today())  <span class="cm"># counts + totals, payloads stored only as hashes</span></pre></div>
+  </div>
+</section>
+
+<section id="live" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2><span class="live-dot"></span>Live users &amp; community</h2>
+    <p class="lede">Real numbers, fetched live from GitHub and PyPI when you open this page — nothing here is typed in by hand. The page refreshes the data automatically every 5 minutes.</p>
+    <div class="stats">
+      <div class="stat"><div class="num" id="stat-stars">…</div><div class="lbl">GitHub stars</div></div>
+      <div class="stat"><div class="num" id="stat-forks">…</div><div class="lbl">Forks</div></div>
+      <div class="stat"><div class="num" id="stat-watchers">…</div><div class="lbl">Watchers</div></div>
+      <div class="stat"><div class="num" id="stat-issues">…</div><div class="lbl">Open issues</div></div>
+      <div class="stat"><div class="num" id="stat-version">…</div><div class="lbl">PyPI version</div><div class="sub" id="stat-release"></div></div>
+      <div class="stat"><div class="num" id="stat-downloads">…</div><div class="lbl">Downloads</div><div class="sub" id="stat-downloads-sub">recent, via pypistats</div></div>
+    </div>
+    <div class="panel">
+      <h3>👥 Contributors</h3>
+      <div class="contributors" id="contributors"><span class="fallback">Loading contributors from GitHub…</span></div>
+    </div>
+    <p class="updated" id="live-updated">Fetching live data…</p>
+  </div>
+</section>
+
+<section id="collaborate">
+  <div class="wrap">
+    <h2>Collaborate worldwide 🌍</h2>
+    <p class="lede">SafeAction Agent is built in the open. Star it, fork it, open an issue, or send a pull request — every contribution helps agents everywhere act safely.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>Fork the repo</h3><p>Fork <a href="https://github.com/hamsehmahamud/safeaction-agent/fork">hamsehmahamud/safeaction-agent</a> and clone your fork.</p></div>
+      <div class="step"><span class="n">2</span><h3>Create a branch</h3><p><code>git checkout -b my-fix</code> — one fix or feature per branch.</p></div>
+      <div class="step"><span class="n">3</span><h3>Run the tests</h3><p><code>python -m unittest discover -s tests -v</code> and <code>python -m safeaction_agent demo</code> must pass.</p></div>
+      <div class="step"><span class="n">4</span><h3>Open a pull request</h3><p>Describe what changed and why. Read <a href="https://github.com/hamsehmahamud/safeaction-agent/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> first — never paste real API keys or customer data.</p></div>
+    </div>
+    <div class="panel">
+      <h3>🐛 Open issues — pick one and help</h3>
+      <div id="issues"><span class="fallback">Loading open issues from GitHub…</span></div>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-purple" href="https://github.com/hamsehmahamud/safeaction-agent">★ Star</a>
+      <a class="btn btn-outline" href="https://github.com/hamsehmahamud/safeaction-agent/fork">Fork</a>
+      <a class="btn btn-outline" href="https://github.com/hamsehmahamud/safeaction-agent/issues/new">New issue</a>
+      <a class="btn btn-outline" href="https://github.com/hamsehmahamud/safeaction-agent/blob/main/CONTRIBUTING.md">Contributing guide</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="foot-brand">🛡️ SafeAction Agent</p>
+    <p>Free &bull; Open Source &bull; MIT License &bull; Worldwide</p>
+    <p>Built by <a href="https://xaliye-tech-solution.vercel.app/">Xaliye Tech Solution</a> — ERP, fuel-station and transport systems from East Africa.</p>
+    <p>WhatsApp <a href="https://wa.me/252634512840">+252 63 451 2840</a> / <a href="https://wa.me/252672284444">+252 67 228 4444</a></p>
+    <p><a href="https://github.com/hamsehmahamud/safeaction-agent">GitHub</a> &bull; <a href="https://pypi.org/project/safeaction-agent/">PyPI</a> &bull; <code>pip install safeaction-agent</code></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var REPO = "hamsehmahamud/safeaction-agent";
+  var GH = "https://api.github.com/repos/" + REPO;
+
+  // Copy install command
+  var btn = document.getElementById("copy-btn");
+  btn.addEventListener("click", function(){
+    var text = "pip install safeaction-agent";
+    function done(){ btn.textContent = "Copied ✓"; setTimeout(function(){ btn.textContent = "Copy"; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta); done();
+    }
+  });
+
+  function setText(id, value){ var el = document.getElementById(id); if (el) el.textContent = value; }
+  function fmt(n){ return (typeof n === "number") ? n.toLocaleString("en-US") : "—"; }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function getJSON(url){
+    return fetch(url, {headers: {"Accept": "application/vnd.github+json"}}).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function loadRepo(){
+    return getJSON(GH).then(function(repo){
+      setText("stat-stars", fmt(repo.stargazers_count));
+      setText("stat-forks", fmt(repo.forks_count));
+      setText("stat-watchers", fmt(repo.subscribers_count));
+      setText("stat-issues", fmt(repo.open_issues_count));
+    }).catch(function(){
+      ["stat-stars","stat-forks","stat-watchers","stat-issues"].forEach(function(id){ setText(id, "—"); });
+    });
+  }
+
+  function loadContributors(){
+    var box = document.getElementById("contributors");
+    return getJSON(GH + "/contributors?per_page=30").then(function(list){
+      if (!list.length){ box.innerHTML = '<span class="fallback">No contributors listed yet — be the first!</span>'; return; }
+      box.innerHTML = list.map(function(c){
+        return '<a class="contributor" href="' + esc(c.html_url) + '">' +
+          '<img src="' + esc(c.avatar_url) + '" alt="' + esc(c.login) + '" loading="lazy">' +
+          '<span>' + esc(c.login) + ' <small>' + fmt(c.contributions) + ' commits</small></span></a>';
+      }).join("");
+    }).catch(function(){
+      box.innerHTML = '<span class="fallback">Could not load contributors right now — see them on <a href="https://github.com/' + REPO + '/graphs/contributors">GitHub</a>.</span>';
+    });
+  }
+
+  function loadRelease(){
+    return getJSON(GH + "/releases/latest").then(function(rel){
+      setText("stat-release", "latest release " + (rel.tag_name || ""));
+    }).catch(function(){ setText("stat-release", ""); });
+  }
+
+  function loadIssues(){
+    var box = document.getElementById("issues");
+    return getJSON(GH + "/issues?state=open&per_page=10").then(function(list){
+      var issues = list.filter(function(i){ return !i.pull_request; });
+      if (!issues.length){
+        box.innerHTML = '<span class="fallback">No open issues right now 🎉 — found a bug or have an idea? <a href="https://github.com/' + REPO + '/issues/new">Open the first issue</a>.</span>';
+        return;
+      }
+      box.innerHTML = issues.map(function(i){
+        var labels = (i.labels || []).map(function(l){ return '<span class="label">' + esc(l.name) + '</span>'; }).join("");
+        var when = new Date(i.created_at).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
+        return '<div class="issue"><span class="dot"></span><div>' +
+          '<a href="' + esc(i.html_url) + '">#' + i.number + ' ' + esc(i.title) + '</a>' + labels +
+          '<div class="meta">opened by ' + esc(i.user.login) + ' · ' + when + ' · ' + fmt(i.comments) + ' comments</div>' +
+          '</div></div>';
+      }).join("");
+    }).catch(function(){
+      box.innerHTML = '<span class="fallback">Could not load issues right now — browse them on <a href="https://github.com/' + REPO + '/issues">GitHub Issues</a>.</span>';
+    });
+  }
+
+  function loadPyPI(){
+    return fetch("https://pypi.org/pypi/safeaction-agent/json").then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(data){
+      setText("stat-version", "v" + data.info.version);
+    }).catch(function(){ setText("stat-version", "—"); });
+  }
+
+  function loadDownloads(){
+    return fetch("https://pypistats.org/api/packages/safeaction-agent/recent").then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(data){
+      var d = data.data || {};
+      if (typeof d.last_month === "number"){
+        setText("stat-downloads", fmt(d.last_month));
+        setText("stat-downloads-sub", "last 30 days · " + fmt(d.last_week) + " last week");
+      } else { throw new Error("no data"); }
+    }).catch(function(){
+      setText("stat-downloads", "—");
+      setText("stat-downloads-sub", "stats warming up on pypistats");
+    });
+  }
+
+  function loadAll(){
+    Promise.allSettled([loadRepo(), loadContributors(), loadRelease(), loadIssues(), loadPyPI(), loadDownloads()])
+      .then(function(){
+        var now = new Date();
+        setText("live-updated", "Live data updated " + now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) +
+          " · source: GitHub API + PyPI · auto-refreshes every 5 minutes");
+      });
+  }
+  loadAll();
+  setInterval(loadAll, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
