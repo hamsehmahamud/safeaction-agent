@@ -28,6 +28,15 @@ Built by [Xaliye Tech Solution](https://xaliye-tech-solution.vercel.app/)
 from real ERP, fuel-station and transport systems, where a duplicated
 payment or message is a real customer problem — not a log line.
 
+## Examples
+
+Simulated, copy-paste examples (no network, no real money or messages). Each one shows a budget check, an approval threshold, daily limits, and a duplicate attempt being blocked:
+
+- [Payment agent](examples/payment_agent.py) — `python examples/payment_agent.py`
+- [WhatsApp receipts](examples/whatsapp_receipts.py) — `python examples/whatsapp_receipts.py`
+- [Order agent](examples/order_agent.py) — `python examples/order_agent.py`
+- [Business agent](examples/business_agent.py) — `python examples/business_agent.py`
+
 ## Features
 
 | Guard | What it stops |
