@@ -57,3 +57,23 @@ One branch per issue, one person per branch. Do not push directly to
 - [ ] No real API keys, tokens, phone numbers, or payment details
 - [ ] README/docs updated if behavior or API changed
 - [ ] PR description contains `Closes #<issue-number>`
+
+## Verification: verify first, then merge
+
+Every PR is verified before merge — see
+[docs/VERIFICATION.md](docs/VERIFICATION.md) for the full flow and
+the correct vs incorrect table.
+
+1. Before opening your PR, run the verification engine:
+
+   ```bash
+   python scripts/verify.py
+   ```
+
+   All checks must print ✅ CORRECT (import, tests, demo).
+2. Fill in the **Verification Report** table in the PR template with
+   evidence (command + result for each row).
+3. CI must be green on Python 3.9–3.12. **CI red = no merge** —
+   fix on the same branch and push again.
+4. The maintainer approves and merges only after the report and CI
+   are correct.
