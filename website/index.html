@@ -134,6 +134,10 @@ footer .foot-brand img{width:44px;height:44px}
 footer p{margin:6px 0;font-size:.95rem}
 .foot-links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:16px 0}
 @media(max-width:640px){.hero{padding:50px 0 46px}section{padding:46px 0}nav.links{display:none}.term-body{min-height:300px}}
+.issue-branch{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--purple);background:#fff;word-break:break-all}
+.claim-cta{margin-top:16px;padding:16px;border:1px dashed var(--teal);border-radius:var(--radius);background:rgba(15,181,168,.08);text-align:center}
+.claim-cta p{color:var(--muted);max-width:640px;margin:6px auto 12px}
+@media (max-width:640px){.issue-branch{display:block;margin:6px 0 0;width:fit-content}.claim-cta{padding:14px 10px}}
 </style>
 </head>
 <body>
@@ -260,6 +264,11 @@ footer p{margin:6px 0;font-size:.95rem}
     <div class="panel">
       <h3>🐛 Open issues — pick one and help</h3>
       <div id="issues"><span class="fallback">Loading open issues from GitHub…</span></div>
+      <div class="claim-cta">
+        <h3>🙋 Claim an issue</h3>
+        <p>One person per issue: comment <strong>“I will build this”</strong> on the issue before you start, then use exactly the branch name shown on that issue (and next to it above, when listed). That keeps two people from building the same thing.</p>
+        <a class="btn btn-teal" href="https://github.com/hamsehmahamud/safeaction-agent/issues">Browse open issues</a>
+      </div>
     </div>
     <div class="cta-row">
       <a class="btn btn-purple" href="https://github.com/hamsehmahamud/safeaction-agent">★ Star</a>
@@ -580,7 +589,14 @@ footer p{margin:6px 0;font-size:.95rem}
     }).catch(function(){ setText("stat-release", ""); });
   }
 
-  function loadIssues(){
+  function branchHtml(i){
+  var body = i.body || "";
+  var m = body.match(/branch name:[^`]*`([^`]+)`/) || body.match(/(feature|fix|docs|test)\/[a-z0-9._-]+/);
+  if (!m) return "";
+  var name = m[1] && m[1].indexOf("/") !== -1 ? m[1] : m[0];
+  return '<span class="issue-branch" title="Use exactly this branch name">⎇ ' + esc(name) + '</span>';
+}
+function loadIssues(){
     var box = document.getElementById("issues");
     return getJSON(GH + "/issues?state=open&per_page=10").then(function(list){
       var issues = list.filter(function(i){ return !i.pull_request; });
@@ -593,7 +609,7 @@ footer p{margin:6px 0;font-size:.95rem}
         var when = new Date(i.created_at).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
         return '<div class="issue"><span class="dot"></span><div>' +
           '<a href="' + esc(i.html_url) + '">#' + i.number + ' ' + esc(i.title) + '</a>' + labels +
-          '<div class="meta">opened by ' + esc(i.user.login) + ' · ' + when + ' · ' + fmt(i.comments) + ' comments</div>' +
+          '<div class="meta">opened by ' + esc(i.user.login) + ' · ' + when + ' · ' + fmt(i.comments) + ' comments' + branchHtml(i) + '</div>' +
           '</div></div>';
       }).join("");
     }).catch(function(){
