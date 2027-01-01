@@ -35,7 +35,7 @@ class TestCycleDetection(unittest.TestCase):
     def test_near_miss_sequences_do_not_raise(self):
         guard = AgentGuardrails()
         # Revisiting actions without completing two full identical passes.
-        for action in ("a", "b", "a", "c", "a", "b", "c", "a", "b", "d"):
+        for action in ("a", "b", "a", "c", "b", "d", "a", "c", "d", "b"):
             guard.check_loop(action)
 
     def test_reset_loops_clears_history(self):
