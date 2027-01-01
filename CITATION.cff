@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use SafeAction Agent, please cite it as below."
+title: "SafeAction Agent"
+abstract: "Safe actions for AI agents that touch real business: budget caps, loop and secret checks, duplicate payment/message protection, human approval and daily limits."
+authors:
+  - family-names: "Ismail"
+    given-names: "Hamse Mohamoud"
+version: "0.1.0"
+date-released: "2027-01-01"
+url: "https://github.com/hamsehmahamud/safeaction-agent"
+license: MIT

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "safeaction-agent"
+version = "0.1.0"
+description = "Guardrails for AI agents that touch real business: budget caps, loop and secret checks, duplicate payment/message protection, human approval and daily limits."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+    { name = "Hamse Mohamoud Ismail" },
+]
+keywords = ["ai-agents", "llm", "guardrails", "idempotency", "budget", "whatsapp", "payments", "openai", "gemini", "anthropic"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://xaliye-tech-solution.vercel.app/"
+Repository = "https://github.com/hamsehmahamud/safeaction-agent"
+Issues = "https://github.com/hamsehmahamud/safeaction-agent/issues"
+
+[project.scripts]
+safeaction-agent = "safeaction_agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["safeaction_agent*"]
