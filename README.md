@@ -38,10 +38,8 @@ payment or message is a real customer problem — not a log line.
 
 ## Install
 
-From GitHub (PyPI release planned):
-
 ```bash
-pip install git+https://github.com/hamsehmahamud/safeaction-agent.git
+pip install safeaction-agent
 ```
 
 For local development:
@@ -119,7 +117,7 @@ python -m safeaction_agent estimate gpt-4o-mini 1200 450
 
 ## Roadmap
 
-- [ ] PyPI release
+- [x] PyPI release
 - [ ] Adapters: OpenAI / Gemini / Anthropic response objects, LangChain & CrewAI tools
 - [ ] WhatsApp approval-message templates
 - [ ] Optional Redis/Postgres store for multi-worker agents
