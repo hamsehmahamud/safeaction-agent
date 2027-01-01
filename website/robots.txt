@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://safeaction-agent.vercel.app/sitemap.xml

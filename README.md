@@ -1,10 +1,15 @@
 # SafeAction Agent
 
+<p align="center"><img src="website/logo.svg" alt="SafeAction Agent — Shield + Once Check logo" width="180"></p>
+
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](pyproject.toml)
 [![Tests](https://github.com/hamsehmahamud/safeaction-agent/actions/workflows/test.yml/badge.svg)](https://github.com/hamsehmahamud/safeaction-agent/actions/workflows/test.yml)
 
 **Safe actions for AI agents that touch real business.**
+
+🌐 Website: https://safeaction-agent.vercel.app · 📦 PyPI: https://pypi.org/project/safeaction-agent/
 
 A budget cap stops a runaway LLM bill. It does **not** stop the mistakes
 small businesses actually feel:

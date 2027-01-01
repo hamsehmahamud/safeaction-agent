@@ -5,110 +5,151 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SafeAction Agent — Safe actions for AI agents that touch real business</title>
 <meta name="description" content="Open-source Python guardrails for AI agents: budget caps, loop and secret checks, duplicate payment/message protection, human approval and daily limits. pip install safeaction-agent">
-<meta property="og:title" content="SafeAction Agent">
+<meta property="og:title" content="SafeAction Agent — Shield + Once Check">
 <meta property="og:description" content="Your AI agent paid the same invoice TWICE. SafeAction Agent stops that. Free, open source, MIT.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L88 20 V48 C88 72 72 88 50 97 C28 88 12 72 12 48 V20 Z' fill='%2330217a'/%3E%3Cpath d='M33 50 L45 62 L69 36' stroke='%230fb5a8' stroke-width='9' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:url" content="https://safeaction-agent.vercel.app/">
+<meta property="og:image" content="https://safeaction-agent.vercel.app/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SafeAction Agent">
+<meta name="twitter:description" content="Safe actions for AI agents that touch real business. pip install safeaction-agent">
+<meta name="twitter:image" content="https://safeaction-agent.vercel.app/og-image.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
-  :root{
-    --purple:#30217a; --purple-dark:#1d1450; --teal:#0fb5a8; --teal-dark:#0a8a80;
-    --ink:#171233; --muted:#5b567a; --bg:#f7f7fc; --card:#ffffff; --line:#e4e2f2;
-    --radius:18px; --shadow:0 10px 30px rgba(48,33,122,.10);
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-  a{color:var(--purple)}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-  header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  .nav-inner{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;color:var(--ink);text-decoration:none}
-  .brand svg{width:34px;height:34px}
-  nav.links{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
-  nav.links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem}
-  nav.links a:hover{color:var(--purple)}
-  .hero{background:linear-gradient(135deg,var(--purple-dark) 0%,var(--purple) 55%,var(--teal-dark) 130%);color:#fff;padding:72px 0 64px;text-align:center}
-  .hero .shield{width:96px;height:96px;margin:0 auto 18px;display:block;filter:drop-shadow(0 12px 24px rgba(0,0,0,.35))}
-  .badge{display:inline-block;background:rgba(15,181,168,.18);border:1px solid rgba(15,181,168,.55);color:#a7f3ec;padding:5px 14px;border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.12em}
-  .hero h1{font-size:clamp(2.4rem,6vw,4rem);line-height:1.1;margin:18px 0 10px}
-  .hero .tagline{font-size:clamp(1.05rem,2.6vw,1.35rem);color:#d9d4ff;max-width:720px;margin:0 auto}
-  .hook{margin:30px auto 6px;font-size:clamp(1.25rem,3.4vw,1.8rem);font-weight:800}
-  .hook .twice{color:#2ee6d6}
-  .hook-sub{color:#cfc9f5;max-width:640px;margin:0 auto}
-  .install{margin:32px auto 0;max-width:520px;display:flex;align-items:center;gap:10px;background:#120b33;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;text-align:left}
-  .install code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.02rem;color:#a7f3ec;flex:1;overflow-x:auto;white-space:nowrap}
-  .install code::before{content:"$ ";color:#8f86c9}
-  .copy-btn{background:var(--teal);color:#06302c;border:none;border-radius:9px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:.9rem}
-  .copy-btn:hover{background:#2ee6d6}
-  .cta-row{margin-top:26px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:12px;font-weight:800;text-decoration:none;font-size:1rem;transition:transform .15s}
-  .btn:hover{transform:translateY(-2px)}
-  .btn-teal{background:var(--teal);color:#06302c}
-  .btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
-  .btn-purple{background:var(--purple);color:#fff}
-  .btn-outline{background:#fff;color:var(--purple);border:2px solid var(--purple)}
-  section{padding:64px 0}
-  section h2{font-size:clamp(1.7rem,4vw,2.3rem);text-align:center;margin-bottom:10px}
-  section .lede{text-align:center;color:var(--muted);max-width:720px;margin:0 auto 40px}
-  .live-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--teal);margin-right:8px;animation:pulse 1.6s infinite;vertical-align:middle}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,181,168,.5)}70%{box-shadow:0 0 0 10px rgba(15,181,168,0)}100%{box-shadow:0 0 0 0 rgba(15,181,168,0)}}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
-  .card .icon{font-size:1.7rem;margin-bottom:10px}
-  .card h3{font-size:1.08rem;margin-bottom:6px}
-  .card p{color:var(--muted);font-size:.95rem}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:26px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 14px;text-align:center;box-shadow:var(--shadow)}
-  .stat .num{font-size:2.1rem;font-weight:900;color:var(--purple);line-height:1.15}
-  .stat .lbl{color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-  .stat .sub{color:var(--muted);font-size:.82rem;margin-top:4px}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);margin-bottom:20px}
-  .panel h3{margin-bottom:14px;font-size:1.15rem}
-  .contributors{display:flex;flex-wrap:wrap;gap:14px}
-  .contributor{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 6px;font-weight:700}
-  .contributor img{width:38px;height:38px;border-radius:50%}
-  .contributor small{color:var(--muted);font-weight:600}
-  .issue{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
-  .issue:last-child{border-bottom:none}
-  .issue .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--teal);margin-top:7px}
-  .issue a{font-weight:700;text-decoration:none}
-  .issue a:hover{text-decoration:underline}
-  .issue .meta{color:var(--muted);font-size:.85rem}
-  .label{display:inline-block;background:#e9e6fb;color:var(--purple);border-radius:999px;padding:1px 10px;font-size:.75rem;font-weight:700;margin-left:6px}
-  .fallback{color:var(--muted)}
-  .updated{text-align:center;color:var(--muted);font-size:.88rem;margin-top:8px}
-  .code-block{background:#120b33;border-radius:var(--radius);padding:26px;overflow-x:auto;box-shadow:var(--shadow)}
-  .code-block pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.93rem;line-height:1.65;color:#e6e2ff}
-  .code-block .cm{color:#8f86c9}
-  .code-block .kw{color:#2ee6d6}
-  .code-block .st{color:#ffd479}
-  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-bottom:30px}
-  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
-  .step .n{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--teal));color:#fff;font-weight:900;margin-bottom:12px}
-  .step h3{font-size:1.02rem;margin-bottom:6px}
-  .step p{color:var(--muted);font-size:.93rem}
-  .step code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.85rem}
-  .center{text-align:center}
-  footer{background:var(--purple-dark);color:#cfc9f5;padding:48px 0 36px;text-align:center}
-  footer a{color:#2ee6d6;text-decoration:none;font-weight:700}
-  footer .foot-brand{color:#fff;font-weight:900;font-size:1.25rem;margin-bottom:8px}
-  footer p{margin:6px 0;font-size:.95rem}
-  @media(max-width:640px){.hero{padding:52px 0 48px}section{padding:48px 0}nav.links{display:none}}
+:root{--purple:#30217a;--purple-dark:#171233;--teal:#0fb5a8;--teal-bright:#2ee6d6;--ink:#171233;--muted:#5b567a;--bg:#f7f7fc;--card:#fff;--line:#e4e2f2;--radius:18px;--shadow:0 10px 30px rgba(48,33,122,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+a{color:var(--purple)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;gap:14px;padding:10px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.08rem;color:var(--ink);text-decoration:none}
+.brand img{width:40px;height:40px}
+.brand .accent{color:var(--teal)}
+nav.links{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+nav.links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.93rem}
+nav.links a:hover{color:var(--purple)}
+.hero{background:radial-gradient(900px 480px at 85% -10%,rgba(15,181,168,.35),transparent 60%),linear-gradient(135deg,#120b33 0%,var(--purple) 58%,#0a8a80 135%);color:#fff;padding:66px 0 60px;text-align:center}
+.hero .shield{width:150px;height:150px;margin:0 auto 14px;display:block;filter:drop-shadow(0 16px 30px rgba(0,0,0,.4))}
+.badge{display:inline-block;background:rgba(15,181,168,.18);border:1px solid rgba(15,181,168,.55);color:#a7f3ec;padding:5px 14px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.12em}
+.hero h1{font-size:clamp(2.4rem,6vw,4rem);line-height:1.1;margin:16px 0 10px}
+.hero h1 .accent{color:var(--teal-bright)}
+.tagline{font-size:clamp(1.05rem,2.6vw,1.35rem);color:#d9d4ff;max-width:720px;margin:0 auto}
+.hook{margin:28px auto 6px;font-size:clamp(1.25rem,3.4vw,1.8rem);font-weight:800}
+.hook .twice{color:var(--teal-bright)}
+.hook-sub{color:#cfc9f5;max-width:660px;margin:0 auto}
+.install{margin:30px auto 0;max-width:540px;display:flex;align-items:center;gap:10px;background:#0d0826;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;text-align:left}
+.install code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.02rem;color:#a7f3ec;flex:1;overflow-x:auto;white-space:nowrap}
+.install code::before{content:"$ ";color:#8f86c9}
+.copy-btn{background:var(--teal);color:#06302c;border:none;border-radius:9px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:.9rem}
+.copy-btn:hover{background:var(--teal-bright)}
+.cta-row{margin-top:26px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:12px;font-weight:800;text-decoration:none;font-size:1rem;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-teal{background:var(--teal);color:#06302c}
+.btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-outline{background:#fff;color:var(--purple);border:2px solid var(--purple)}
+section{padding:62px 0}
+section h2{font-size:clamp(1.7rem,4vw,2.3rem);text-align:center;margin-bottom:10px}
+section .lede{text-align:center;color:var(--muted);max-width:740px;margin:0 auto 38px}
+.live-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--teal);margin-right:8px;animation:pulse 1.6s infinite;vertical-align:middle}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,181,168,.5)}70%{box-shadow:0 0 0 10px rgba(15,181,168,0)}100%{box-shadow:0 0 0 0 rgba(15,181,168,0)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.card .icon{font-size:1.7rem;margin-bottom:10px}
+.card h3{font-size:1.08rem;margin-bottom:6px}
+.card p{color:var(--muted);font-size:.95rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:26px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 14px;text-align:center;box-shadow:var(--shadow)}
+.stat .num{font-size:2.1rem;font-weight:900;color:var(--purple);line-height:1.15}
+.stat .lbl{color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.stat .sub{color:var(--muted);font-size:.82rem;margin-top:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);margin-bottom:20px}
+.panel h3{margin-bottom:14px;font-size:1.15rem}
+.contributors{display:flex;flex-wrap:wrap;gap:14px}
+.contributor{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 6px;font-weight:700}
+.contributor img{width:38px;height:38px;border-radius:50%}
+.contributor small{color:var(--muted);font-weight:600}
+.issue{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.issue:last-child{border-bottom:none}
+.issue .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--teal);margin-top:7px}
+.issue a{font-weight:700;text-decoration:none}
+.issue .meta{color:var(--muted);font-size:.85rem}
+.label{display:inline-block;background:#e9e6fb;color:var(--purple);border-radius:999px;padding:1px 10px;font-size:.75rem;font-weight:700;margin-left:6px}
+.fallback{color:var(--muted)}
+.updated{text-align:center;color:var(--muted);font-size:.88rem;margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-bottom:30px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.step .n{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--teal));color:#fff;font-weight:900;margin-bottom:12px}
+.step h3{font-size:1.02rem;margin-bottom:6px}
+.step p{color:var(--muted);font-size:.93rem}
+.step code,.card code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.85rem}
+/* Terminal */
+.term-shell{background:#0d0826;border:1px solid #342a6e;border-radius:16px;box-shadow:0 24px 60px rgba(23,18,51,.35);overflow:hidden;text-align:left}
+.term-bar{display:flex;align-items:center;gap:8px;background:#1a1245;padding:10px 14px;flex-wrap:wrap}
+.term-dot{width:12px;height:12px;border-radius:50%}
+.term-title{color:#cfc9f5;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;margin-left:6px}
+.term-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px 0}
+.term-tab{background:#1a1245;color:#cfc9f5;border:1px solid #342a6e;border-radius:999px;padding:7px 15px;font-weight:700;font-size:.86rem;cursor:pointer;font-family:ui-monospace,Menlo,Consolas,monospace}
+.term-tab:hover{border-color:var(--teal)}
+.term-tab[aria-selected="true"]{background:var(--teal);color:#06302c;border-color:var(--teal)}
+.term-body{padding:18px;min-height:330px;max-height:460px;overflow:auto}
+.term-body pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem;line-height:1.65;color:#e6e2ff;white-space:pre-wrap;word-break:break-word}
+.term-body .prompt{color:var(--teal-bright);font-weight:700}
+.term-body .out{color:#b9b2e8}
+.term-body .ok{color:#2ee6d6;font-weight:700}
+.term-body .cm{color:#8f86c9}
+.term-body .kw{color:#2ee6d6}
+.term-body .st{color:#ffd479}
+.cursor{display:inline-block;width:9px;height:1.05em;background:var(--teal-bright);vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.term-actions{display:flex;gap:10px;padding:0 18px 16px;flex-wrap:wrap}
+.term-btn{background:transparent;color:#a7f3ec;border:1px solid rgba(15,181,168,.6);border-radius:9px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:.88rem}
+.term-btn:hover{background:rgba(15,181,168,.15)}
+.term-input-row{display:flex;gap:10px;align-items:center;padding:0 18px 18px}
+.term-input-row label{color:var(--teal-bright);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+#term-input{flex:1;background:#120b33;border:1px solid #342a6e;border-radius:9px;color:#fff;padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;min-width:0}
+#term-input::placeholder{color:#8f86c9}
+/* FAQ + legal */
+details.faq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:12px;box-shadow:var(--shadow)}
+details.faq summary{font-weight:800;cursor:pointer;font-size:1.02rem}
+details.faq summary:hover{color:var(--purple)}
+details.faq p{color:var(--muted);margin-top:10px;font-size:.96rem}
+details.faq code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.86rem}
+.legal{max-width:820px;margin:0 auto}
+.legal h3{margin:26px 0 8px;font-size:1.12rem}
+.legal p,.legal li{color:var(--muted);font-size:.97rem}
+.legal ul{margin:8px 0 8px 22px}
+.legal .updated-note{font-size:.86rem}
+footer{background:var(--purple-dark);color:#cfc9f5;padding:50px 0 36px;text-align:center}
+footer a{color:var(--teal-bright);text-decoration:none;font-weight:700}
+footer .foot-brand{color:#fff;font-weight:900;font-size:1.25rem;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:10px}
+footer .foot-brand img{width:44px;height:44px}
+footer p{margin:6px 0;font-size:.95rem}
+.foot-links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+@media(max-width:640px){.hero{padding:50px 0 46px}section{padding:46px 0}nav.links{display:none}.term-body{min-height:300px}}
 </style>
 </head>
 <body>
 
 <header class="nav">
   <div class="wrap nav-inner">
-    <a class="brand" href="#top">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L88 20 V48 C88 72 72 88 50 97 C28 88 12 72 12 48 V20 Z" fill="#30217a"/><path d="M33 50 L45 62 L69 36" stroke="#0fb5a8" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      SafeAction Agent
+    <a class="brand" href="#top" aria-label="SafeAction Agent home">
+      <img src="/logo.svg" alt="SafeAction Agent shield logo with 1x badge">
+      <span>SafeAction&nbsp;<span class="accent">Agent</span></span>
     </a>
-    <nav class="links">
+    <nav class="links" aria-label="Main navigation">
       <a href="#features">Features</a>
-      <a href="#code">Code</a>
-      <a href="#live">Live users</a>
-      <a href="#collaborate">Collaborate</a>
+      <a href="#terminal">Terminal</a>
+      <a href="#live">Live Users</a>
+      <a href="#collaborate">Collaboration</a>
+      <a href="#faq">FAQ</a>
       <a href="https://github.com/hamsehmahamud/safeaction-agent">GitHub</a>
       <a href="https://pypi.org/project/safeaction-agent/">PyPI</a>
     </nav>
@@ -117,20 +158,20 @@
 
 <div class="hero" id="top">
   <div class="wrap">
-    <svg class="shield" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L88 20 V48 C88 72 72 88 50 97 C28 88 12 72 12 48 V20 Z" fill="rgba(255,255,255,.10)" stroke="#0fb5a8" stroke-width="3"/><path d="M33 50 L45 62 L69 36" stroke="#2ee6d6" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <img class="shield" src="/logo.svg" alt="SafeAction Agent logo: gradient shield with white check, blocked duplicate ghost shield and 1x once-only badge">
     <span class="badge">OPEN SOURCE &bull; MIT &bull; PYTHON 3.9+</span>
-    <h1>SafeAction Agent</h1>
+    <h1>SafeAction <span class="accent">Agent</span></h1>
     <p class="tagline">Safe actions for AI agents that touch real business.</p>
     <p class="hook">Your AI agent paid the same invoice <span class="twice">TWICE.</span></p>
-    <p class="hook-sub">Network timeout, retry, restart — and the customer is charged again, the WhatsApp receipt is sent five times, or an API key leaks into a reply. SafeAction Agent guards the model <em>and</em> the real-world actions.</p>
+    <p class="hook-sub">Network timeout, retry, restart — and the customer is charged again, the WhatsApp receipt is sent five times, or an API key leaks into a reply. SafeAction Agent guards the model <em>and</em> the real-world actions — protected, approved, <strong>1× only</strong>.</p>
     <div class="install">
       <code id="install-cmd">pip install safeaction-agent</code>
-      <button class="copy-btn" id="copy-btn" type="button">Copy</button>
+      <button class="copy-btn" id="copy-btn" type="button" aria-label="Copy pip install command">Copy</button>
     </div>
     <div class="cta-row">
       <a class="btn btn-teal" href="https://github.com/hamsehmahamud/safeaction-agent">★ Star on GitHub</a>
+      <a class="btn btn-ghost" href="#terminal">Try the terminal</a>
       <a class="btn btn-ghost" href="https://pypi.org/project/safeaction-agent/">View on PyPI</a>
-      <a class="btn btn-ghost" href="#live">See live users</a>
     </div>
   </div>
 </div>
@@ -140,46 +181,55 @@
     <h2>What it stops</h2>
     <p class="lede">A budget cap stops a runaway LLM bill. It does not stop the mistakes small businesses actually feel. SafeAction Agent covers both sides — zero dependencies, no account, no proxy, nothing sent anywhere.</p>
     <div class="grid">
-      <div class="card"><div class="icon">💰</div><h3>LLM budget cap</h3><p>Hard USD limit with a pre-flight <code>check_budget()</code> before an expensive call starts, plus per-model cost tracking.</p></div>
-      <div class="card"><div class="icon">🔁</div><h3>Loop detection</h3><p>Stops the same action repeated over and over, and A→B→A→B cycles, before 500 messages go out in one day.</p></div>
-      <div class="card"><div class="icon">🔐</div><h3>Secret-leak blocking</h3><p>OpenAI, Google, GitHub, AWS and Slack keys, private keys and bearer tokens are blocked or redacted in agent output.</p></div>
-      <div class="card"><div class="icon">🛡️</div><h3>Duplicate-action protection</h3><p>A payment, message or order with the same business ID (<code>invoice:INV0001</code>) runs at most once — replays return the first result.</p></div>
-      <div class="card"><div class="icon">⏸️</div><h3>Crash quarantine</h3><p>With a SQLite store, an action that started but never finished is quarantined for a human check instead of silently re-running.</p></div>
-      <div class="card"><div class="icon">✅</div><h3>Human approval</h3><p>Payments, messages and deletes can require your approval callback — optionally only above an amount threshold, e.g. over $100.</p></div>
-      <div class="card"><div class="icon">📊</div><h3>Daily limits</h3><p>Max actions per type per day and max total per currency per day — USD, SLSH, BIR, KES and more — with a daily audit trail.</p></div>
-      <div class="card"><div class="icon">🪶</div><h3>Zero dependencies</h3><p>Pure Python 3.9+ standard library. Installs in seconds, runs anywhere, MIT licensed for worldwide use.</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">💰</div><h3>LLM budget cap</h3><p>Hard USD limit with a pre-flight <code>check_budget()</code> before an expensive call starts, plus per-model cost tracking.</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">🔁</div><h3>Loop detection</h3><p>Stops the same action repeated over and over, and A→B→A→B cycles, before 500 messages go out in one day.</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">🔐</div><h3>Secret-leak blocking</h3><p>OpenAI, Google, GitHub, AWS and Slack keys, private keys and bearer tokens are blocked or redacted in agent output.</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">🛡️</div><h3>Duplicate-action protection</h3><p>A payment, message or order with the same business ID (<code>invoice:INV0001</code>) runs at most once — replays return the first result.</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">⏸️</div><h3>Crash quarantine</h3><p>With a SQLite store, an action that started but never finished is quarantined for a human check instead of silently re-running.</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">✅</div><h3>Human approval</h3><p>Payments, messages and deletes can require your approval callback — optionally only above an amount threshold, e.g. over $100.</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">📊</div><h3>Daily limits</h3><p>Max actions per type per day and max total per currency per day — USD, SLSH, BIR, KES and more — with a daily audit trail.</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">🪶</div><h3>Zero dependencies</h3><p>Pure Python 3.9+ standard library. Installs in seconds, runs anywhere, MIT licensed for worldwide use.</p></div>
     </div>
   </div>
 </section>
 
-<section id="code" style="padding-top:0">
+<section id="terminal" style="padding-top:0">
   <div class="wrap">
-    <h2>One guard around every real action</h2>
-    <p class="lede">Even if the agent retries, restarts or replays, the invoice is paid exactly once.</p>
-    <div class="code-block"><pre><span class="kw">from</span> safeaction_agent <span class="kw">import</span> ActionGuard
-
-guard = ActionGuard(
-    store_path=<span class="st">"agent-guard.db"</span>,          <span class="cm"># survives restarts</span>
-    approval_threshold={<span class="st">"payment"</span>: 100},    <span class="cm"># human approves &gt; $100</span>
-    approve=<span class="kw">lambda</span> req: ask_owner(req),      <span class="cm"># your approval UI / WhatsApp</span>
-    max_actions_per_day={<span class="st">"whatsapp_message"</span>: 200},
-    max_amount_per_day={<span class="st">"USD"</span>: 500},
-)
-
-<span class="cm"># Timeout? Retry? Restart? The customer still pays exactly once.</span>
-result = guard.execute(
-    <span class="st">"payment"</span>, <span class="st">"invoice:INV0001"</span>,
-    <span class="kw">lambda</span>: pay_invoice(<span class="st">"INV0001"</span>, amount=250, currency=<span class="st">"USD"</span>),
-    amount=250, currency=<span class="st">"USD"</span>,
-)
-
-<span class="kw">print</span>(guard.audit_today())  <span class="cm"># counts + totals, payloads stored only as hashes</span></pre></div>
+    <h2>Developer terminal</h2>
+    <p class="lede">Real commands, real output from the published package. Click a command — or type one yourself (<code>help</code> lists them) — then copy it into your own terminal.</p>
+    <div class="term-shell">
+      <div class="term-bar" aria-hidden="true">
+        <span class="term-dot" style="background:#0fb5a8"></span>
+        <span class="term-dot" style="background:#7a6fd0"></span>
+        <span class="term-dot" style="background:#30217a"></span>
+        <span class="term-title">developer@safeaction-agent: ~</span>
+      </div>
+      <div class="term-tabs" role="tablist" aria-label="Terminal commands">
+        <button class="term-tab" role="tab" data-cmd="install" aria-selected="true">pip install</button>
+        <button class="term-tab" role="tab" data-cmd="demo" aria-selected="false">demo</button>
+        <button class="term-tab" role="tab" data-cmd="scan" aria-selected="false">scan secrets</button>
+        <button class="term-tab" role="tab" data-cmd="estimate" aria-selected="false">estimate cost</button>
+        <button class="term-tab" role="tab" data-cmd="python" aria-selected="false">agent.py</button>
+      </div>
+      <div class="term-body" aria-live="polite"><pre id="term-screen"></pre></div>
+      <div class="term-actions">
+        <button class="term-btn" id="term-run" type="button">▶ Run again</button>
+        <button class="term-btn" id="term-copy" type="button">Copy command</button>
+      </div>
+      <div class="term-input-row">
+        <label for="term-input" aria-hidden="true">$</label>
+        <input id="term-input" type="text" autocomplete="off" spellcheck="false"
+               aria-label="Type a terminal command, for example help, demo, scan or estimate"
+               placeholder="type a command — try: help">
+      </div>
+    </div>
+    <p class="updated">Quickstart &amp; full documentation: <a href="https://github.com/hamsehmahamud/safeaction-agent#readme">README on GitHub</a> · <a href="https://github.com/hamsehmahamud/safeaction-agent/releases">Releases / changelog</a> · <a href="https://github.com/hamsehmahamud/safeaction-agent/blob/main/CHANGELOG.md">CHANGELOG.md</a></p>
   </div>
 </section>
 
 <section id="live" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   <div class="wrap">
-    <h2><span class="live-dot"></span>Live users &amp; community</h2>
+    <h2><span class="live-dot" aria-hidden="true"></span>Live users &amp; community</h2>
     <p class="lede">Real numbers, fetched live from GitHub and PyPI when you open this page — nothing here is typed in by hand. The page refreshes the data automatically every 5 minutes.</p>
     <div class="stats">
       <div class="stat"><div class="num" id="stat-stars">…</div><div class="lbl">GitHub stars</div></div>
@@ -220,19 +270,256 @@ result = guard.execute(
   </div>
 </section>
 
+<section id="faq" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Frequently asked questions</h2>
+    <p class="lede">Straight answers, including the honest limits.</p>
+    <details class="faq"><summary>What is SafeAction Agent?</summary>
+      <p>An open-source Python library that guards AI agents when they touch real business. It combines LLM budget caps, loop detection and secret-leak blocking with protection for real side effects: duplicate payments, WhatsApp messages and orders, crash quarantine, human approval and daily limits. One guard around every real action, so each action runs <strong>once only</strong>.</p></details>
+    <details class="faq"><summary>How do I install it?</summary>
+      <p><code>pip install safeaction-agent</code> — then <code>import safeaction_agent</code> in your code, or run <code>python -m safeaction_agent demo</code> to see it work locally with no network and no real sending.</p></details>
+    <details class="faq"><summary>Which Python versions are supported?</summary>
+      <p>Python 3.9 and newer (3.9, 3.10, 3.11, 3.12 are tested in CI). It runs anywhere Python runs — laptop, server, or inside your existing agent framework.</p></details>
+    <details class="faq"><summary>Does it really have zero dependencies?</summary>
+      <p>Yes. Pure Python standard library only — no account, no proxy, no API key, and the library itself sends nothing anywhere. Installs in seconds and is easy to audit.</p></details>
+    <details class="faq"><summary>Does it guarantee exactly-once payments with my provider?</summary>
+      <p>Honestly: no library alone can force an external provider to be exactly-once. SafeAction Agent guarantees your code does not run the same business action twice, quarantines uncertain actions after a crash instead of silently retrying, and gives you a stable idempotency key (like <code>invoice:INV0001</code>) — pass that same key to providers that support idempotency keys for end-to-end protection.</p></details>
+    <details class="faq"><summary>Does protection survive restarts?</summary>
+      <p>Yes, if you give <code>ActionGuard</code> a <code>store_path</code> — it keeps its records in a local SQLite database. An action that started but never finished is quarantined for a human check (<code>resolve_uncertain</code>) instead of re-running. Payloads are stored only as SHA-256 hashes, never message bodies or secrets.</p></details>
+    <details class="faq"><summary>How does human approval work?</summary>
+      <p>You supply an approval callback; SafeAction Agent calls it before configured action types run — for example all payments, or only payments above a threshold like $100 (<code>approval_threshold={"payment": 100}</code>). Your callback can show a UI prompt, send yourself a WhatsApp message, or check a rule. If approval is denied, the action does not run.</p></details>
+    <details class="faq"><summary>Which currencies do daily limits support?</summary>
+      <p>Any currency code you use — USD, SLSH, BIR, KES and more. You set a maximum total amount per currency per day and a maximum number of actions per type per day, and <code>audit_today()</code> reports the counts and totals.</p></details>
+    <details class="faq"><summary>How good is the secret scanning?</summary>
+      <p>It pattern-matches common leaked secrets — OpenAI, Google, GitHub, AWS and Slack keys, private keys and bearer tokens — and can block or redact them in agent output, reporting type names only, never values. Treat it as a safety net, not a guarantee: keep real keys in environment variables or a secret manager and never put them in prompts.</p></details>
+    <details class="faq"><summary>Can I use it commercially?</summary>
+      <p>Yes. SafeAction Agent is MIT licensed — free for personal and commercial use, modification and redistribution, with the license notice kept. See the <a href="#terms">Terms</a> summary below.</p></details>
+    <details class="faq"><summary>How do I contribute or report a problem?</summary>
+      <p>Open an issue or pull request on <a href="https://github.com/hamsehmahamud/safeaction-agent">GitHub</a> — see the <a href="#collaborate">Collaboration</a> steps above. For security problems, follow <a href="https://github.com/hamsehmahamud/safeaction-agent/blob/main/SECURITY.md">SECURITY.md</a> and never paste a real API key or customer data into an issue.</p></details>
+  </div>
+</section>
+
+<section id="support">
+  <div class="wrap">
+    <h2>Support &amp; contact</h2>
+    <p class="lede">Questions, a system for your business, or help integrating SafeAction Agent — reach Xaliye Tech Solution directly.</p>
+    <div class="cta-row">
+      <a class="btn btn-teal" href="https://wa.me/252634512840">WhatsApp +252 63 451 2840</a>
+      <a class="btn btn-outline" href="https://wa.me/252672284444">WhatsApp +252 67 228 4444</a>
+      <a class="btn btn-outline" href="https://github.com/hamsehmahamud/safeaction-agent/issues">GitHub Issues</a>
+      <a class="btn btn-outline" href="https://xaliye-tech-solution.vercel.app/">Xaliye Tech Solution</a>
+    </div>
+  </div>
+</section>
+
+<section id="terms" style="background:#fff;border-top:1px solid var(--line)">
+  <div class="wrap legal">
+    <h2>Terms of use</h2>
+    <p class="lede updated-note">Plain-language summary — the MIT License in the repository is the binding text.</p>
+    <h3>MIT License</h3>
+    <p>SafeAction Agent is free and open source under the MIT License. You may use, copy, modify, merge, publish, distribute, sublicense and sell copies, provided the copyright and permission notices are kept in all copies or substantial portions of the software.</p>
+    <h3>No warranty — use at your own risk</h3>
+    <p>The software is provided “as is”, without warranty of any kind, express or implied, including fitness for a particular purpose. The authors are not liable for any claim, damages or other liability arising from use of the software.</p>
+    <h3>Your responsibility</h3>
+    <ul>
+      <li>You are responsible for every payment, message, order or delete your agent sends, and for testing the guard in your own environment before production use.</li>
+      <li>SafeAction Agent reduces duplicate and runaway actions; it does not guarantee preventing all duplicates, losses or provider errors. Pass idempotency keys to providers that support them and reconcile money movement with your provider records.</li>
+      <li>Keep API keys and customer data out of prompts, issues and logs; secret scanning is a safety net, not a guarantee.</li>
+    </ul>
+    <h3>Acceptable use</h3>
+    <p>Do not use SafeAction Agent to send spam, commit fraud, or break the terms of the payment, messaging or AI providers you connect it to. Respect daily limits and approval rules you configure for your own customers.</p>
+    <h3>Website</h3>
+    <p>This website presents live public data from GitHub and PyPI; numbers may be delayed or unavailable if those services are. Links to GitHub, PyPI and WhatsApp are provided for convenience.</p>
+    <h3>Contact</h3>
+    <p>Questions about these terms: WhatsApp <a href="https://wa.me/252634512840">+252 63 451 2840</a> / <a href="https://wa.me/252672284444">+252 67 228 4444</a>, or open an issue on <a href="https://github.com/hamsehmahamud/safeaction-agent/issues">GitHub</a>.</p>
+  </div>
+</section>
+
+<section id="privacy" style="background:#fff;border-bottom:1px solid var(--line)">
+  <div class="wrap legal">
+    <h2>Privacy</h2>
+    <p class="lede updated-note">Short version: the library runs on your machine and sends nothing anywhere.</p>
+    <h3>The library</h3>
+    <ul>
+      <li>SafeAction Agent runs locally inside your own Python process. It has no telemetry, no analytics, no tracking and no phone-home of any kind.</li>
+      <li>If you enable the SQLite store, action records stay in that local database file. Payloads are stored only as SHA-256 hashes — never message bodies, payment details or secrets.</li>
+      <li>Secret scanning reports secret <em>types</em> only, never the secret values.</li>
+      <li>What your agent itself sends to LLM, payment or messaging providers is controlled by your code and those providers' privacy policies, not by this library.</li>
+    </ul>
+    <h3>This website</h3>
+    <ul>
+      <li>No account, no sign-up and no cookies are set by this website.</li>
+      <li>The Live Users section fetches public statistics directly from the GitHub API, PyPI and pypistats in your browser; those services receive your request like any website visit, under their own privacy policies.</li>
+      <li>The terminal on this page is a demonstration with recorded real output — typed commands never leave your browser.</li>
+      <li>Hosting is provided by Vercel, which processes standard server logs under its own policy.</li>
+    </ul>
+    <h3>Contact</h3>
+    <p>Privacy questions: WhatsApp <a href="https://wa.me/252634512840">+252 63 451 2840</a> / <a href="https://wa.me/252672284444">+252 67 228 4444</a>, or <a href="https://github.com/hamsehmahamud/safeaction-agent/issues">GitHub Issues</a> (never post private data in a public issue).</p>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
-    <p class="foot-brand">🛡️ SafeAction Agent</p>
+    <p class="foot-brand"><img src="/logo.svg" alt="SafeAction Agent shield logo"> SafeAction Agent</p>
+    <p>Safe actions for AI agents that touch real business.</p>
     <p>Free &bull; Open Source &bull; MIT License &bull; Worldwide</p>
+    <nav class="foot-links" aria-label="Footer navigation">
+      <a href="https://github.com/hamsehmahamud/safeaction-agent">GitHub</a>
+      <a href="https://pypi.org/project/safeaction-agent/">PyPI</a>
+      <a href="#faq">FAQ</a>
+      <a href="#terms">Terms</a>
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/hamsehmahamud/safeaction-agent/releases">Changelog</a>
+      <a href="https://xaliye-tech-solution.vercel.app/">Xaliye Tech Solution</a>
+    </nav>
     <p>Built by <a href="https://xaliye-tech-solution.vercel.app/">Xaliye Tech Solution</a> — ERP, fuel-station and transport systems from East Africa.</p>
     <p>WhatsApp <a href="https://wa.me/252634512840">+252 63 451 2840</a> / <a href="https://wa.me/252672284444">+252 67 228 4444</a></p>
-    <p><a href="https://github.com/hamsehmahamud/safeaction-agent">GitHub</a> &bull; <a href="https://pypi.org/project/safeaction-agent/">PyPI</a> &bull; <code>pip install safeaction-agent</code></p>
+    <p><code>pip install safeaction-agent</code></p>
   </div>
 </footer>
 
 <script>
 (function(){
   "use strict";
+  /* ---------- Interactive terminal (recorded REAL output) ---------- */
+  var COMMANDS = {
+    install: {
+      label: "pip install safeaction-agent",
+      lines: [
+        {t:"out", s:"Collecting safeaction-agent"},
+        {t:"out", s:"  Downloading safeaction_agent-0.1.0-py3-none-any.whl"},
+        {t:"ok",  s:"Successfully installed safeaction-agent-0.1.0"}
+      ]
+    },
+    demo: {
+      label: "python -m safeaction_agent demo",
+      lines: [
+        {t:"out", s:"LLM call cost: $0.000450"},
+        {t:"out", s:"Here is your summary report."},
+        {t:"ok",  s:"WhatsApp receipt attempts: 3, actually sent: 1 (sent)"},
+        {t:"out", s:"Summary: {'total_calls': 1, 'total_input_tokens': 1200, 'total_output_tokens': 450, 'total_cost_usd': 0.00045, 'remaining_budget_usd': 0.49955, 'by_model': {'gpt-4o-mini': {'calls': 1, 'input_tokens': 1200, 'output_tokens': 450, 'cost_usd': 0.00045}}}"},
+        {t:"out", s:"Audit today: {'actions_by_type': {'whatsapp_message': 1}, 'totals_by_currency': {}}"}
+      ]
+    },
+    scan: {
+      label: "python -m safeaction_agent scan agent-output.txt",
+      lines: [
+        {t:"cm", s:"# agent-output.txt contains a leaked key in the reply text"},
+        {t:"ok", s:"Secrets found (types only): openai_key"},
+        {t:"out", s:"# exit code 1 — block the reply, rotate the key, never print the value"}
+      ]
+    },
+    estimate: {
+      label: "python -m safeaction_agent estimate gpt-4o-mini 1200 450",
+      lines: [
+        {t:"ok", s:"Estimated cost: $0.000450 (example pricing -- verify with provider)"},
+        {t:"out", s:"# check_budget() stops the call before it starts if it would pass your cap"}
+      ]
+    },
+    python: {
+      label: "python agent.py",
+      code: [
+        '<span class="kw">from</span> safeaction_agent <span class="kw">import</span> ActionGuard',
+        '',
+        'guard = ActionGuard(',
+        '    store_path=<span class="st">"agent-guard.db"</span>,          <span class="cm"># survives restarts</span>',
+        '    approval_threshold={<span class="st">"payment"</span>: 100},    <span class="cm"># human approves &gt; $100</span>',
+        '    approve=<span class="kw">lambda</span> req: ask_owner(req),      <span class="cm"># your approval UI / WhatsApp</span>',
+        '    max_actions_per_day={<span class="st">"whatsapp_message"</span>: 200},',
+        '    max_amount_per_day={<span class="st">"USD"</span>: 500},',
+        ')',
+        '',
+        '<span class="cm"># Timeout? Retry? Restart? The customer still pays exactly once.</span>',
+        'result = guard.execute(',
+        '    <span class="st">"payment"</span>, <span class="st">"invoice:INV0001"</span>,',
+        '    <span class="kw">lambda</span>: pay_invoice(<span class="st">"INV0001"</span>, amount=250, currency=<span class="st">"USD"</span>),',
+        '    amount=250, currency=<span class="st">"USD"</span>,',
+        ')',
+        '',
+        '<span class="kw">print</span>(guard.audit_today())  <span class="cm"># counts + totals, payloads only as hashes</span>'
+      ],
+      lines: [
+        {t:"ok", s:"# invoice:INV0001 paid once — replays return the first result"}
+      ]
+    },
+    help: {
+      label: "help",
+      lines: [
+        {t:"out", s:"Available commands (click a tab or type):"},
+        {t:"out", s:"  pip install safeaction-agent"},
+        {t:"out", s:"  python -m safeaction_agent demo"},
+        {t:"out", s:"  python -m safeaction_agent scan agent-output.txt"},
+        {t:"out", s:"  python -m safeaction_agent estimate gpt-4o-mini 1200 450"},
+        {t:"out", s:"  python agent.py"},
+        {t:"out", s:"  clear"}
+      ]
+    }
+  };
+  var screen = document.getElementById("term-screen");
+  var current = "install";
+  var timer = null;
+  function escHtml(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function runCommand(key){
+    var cmd = COMMANDS[key]; if (!cmd) return;
+    current = key;
+    document.querySelectorAll(".term-tab").forEach(function(tab){
+      tab.setAttribute("aria-selected", tab.getAttribute("data-cmd") === key ? "true" : "false");
+    });
+    if (timer) { clearInterval(timer); timer = null; }
+    var label = cmd.label;
+    var i = 0;
+    screen.innerHTML = '<span class="prompt">$</span> <span id="term-typed"></span><span class="cursor"></span>';
+    var typed = document.getElementById("term-typed");
+    timer = setInterval(function(){
+      i++;
+      typed.textContent = label.slice(0, i);
+      if (i >= label.length) {
+        clearInterval(timer); timer = null;
+        var html = '<span class="prompt">$</span> ' + escHtml(label) + "\n";
+        if (cmd.code) html += cmd.code.join("\n") + "\n";
+        cmd.lines.forEach(function(line){
+          html += '<span class="' + line.t + '">' + escHtml(line.s) + "</span>\n";
+        });
+        html += '<span class="prompt">$</span> <span class="cursor"></span>';
+        screen.innerHTML = html;
+      }
+    }, 24);
+  }
+  document.querySelectorAll(".term-tab").forEach(function(tab){
+    tab.addEventListener("click", function(){ runCommand(tab.getAttribute("data-cmd")); });
+  });
+  document.getElementById("term-run").addEventListener("click", function(){ runCommand(current); });
+  function copyText(text, btn, doneLabel){
+    function done(){ var old = btn.textContent; btn.textContent = doneLabel; setTimeout(function(){ btn.textContent = old; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta); done();
+    }
+  }
+  document.getElementById("term-copy").addEventListener("click", function(){
+    copyText(COMMANDS[current].label, this, "Copied ✓");
+  });
+  var input = document.getElementById("term-input");
+  input.addEventListener("keydown", function(ev){
+    if (ev.key !== "Enter") return;
+    var typed = input.value.trim().toLowerCase();
+    input.value = "";
+    if (!typed) return;
+    if (typed === "clear") { screen.innerHTML = '<span class="prompt">$</span> <span class="cursor"></span>'; return; }
+    if (typed.indexOf("pip install") === 0) return runCommand("install");
+    if (typed.indexOf("demo") !== -1) return runCommand("demo");
+    if (typed.indexOf("scan") !== -1) return runCommand("scan");
+    if (typed.indexOf("estimate") !== -1) return runCommand("estimate");
+    if (typed.indexOf("agent.py") !== -1 || typed === "python") return runCommand("python");
+    return runCommand("help");
+  });
+  runCommand("install");
+
   var REPO = "hamsehmahamud/safeaction-agent";
   var GH = "https://api.github.com/repos/" + REPO;
 
