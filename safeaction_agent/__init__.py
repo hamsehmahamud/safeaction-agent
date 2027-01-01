@@ -12,6 +12,13 @@ from .actions import (
     DuplicateActionError,
     UncertainActionError,
 )
+from .approval import (
+    approval_request_message,
+    approved_message,
+    expired_message,
+    parse_approval_reply,
+    rejected_message,
+)
 from .guardrails import AgentGuardrails, LoopDetectedError, SecurityViolationError
 from .tracker import (
     EXAMPLE_MODEL_PRICING,
@@ -38,5 +45,10 @@ __all__ = [
     "SecurityViolationError",
     "UncertainActionError",
     "UnknownModelError",
+    "approval_request_message",
+    "approved_message",
+    "expired_message",
+    "parse_approval_reply",
+    "rejected_message",
     "__version__",
 ]
